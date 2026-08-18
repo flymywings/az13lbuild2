@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>for Aziel — one month</title>
+<style>
+  /* Fonts */
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #FFF9E1;
+    --paper: #FFFEF5;
+    --ink: #3A2E1A;
+    --rose: #E8A860;
+    --gold: #D4A820;
+    --mauve: #A89048;
+    --glass: rgba(255, 255, 255, 0.5);
+    --line: rgba(58, 46, 26, 0.18);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'EB Garamond', serif;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  /* ===== Ambient Background Blobs ===== */
+  .bg-blobs {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.5;
+  }
+  .blob-1 {
+    width: 300px; height: 300px;
+    background: var(--rose);
+    top: -50px; left: -100px;
+  }
+  .blob-2 {
+    width: 400px; height: 400px;
+    background: #D8B4E2; /* Lavender */
+    bottom: -100px; right: -150px;
+  }
+  .blob-3 {
+    width: 250px; height: 250px;
+    background: var(--gold);
+    top: 40%; left: 60%;
+  }
+
+  /* ===== Typography & Shared ===== */
+  h1, h2, h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mauve);
+  }
+
+  .glass-card {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: 0 16px 40px rgba(58, 36, 54, 0.08);
+    border-radius: 12px;
+  }
+
+  section {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 80px 24px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.show { opacity: 1; transform: translateY(0); }
+
+  :focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  /* ===== Envelope Hero ===== */
+  .hero {
+    min-height: 100svh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 28px; padding: 24px; text-align: center;
+    position: relative; z-index: 2;
+  }
+  .hero-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.2rem, 3vw, 1.6rem);
+    color: var(--mauve);
+  }
+  .envelope-wrap {
+    perspective: 1400px;
+    width: min(88vw, 380px);
+  }
+  .envelope {
+    position: relative; width: 100%; aspect-ratio: 3 / 2;
+    cursor: pointer;
+    background: linear-gradient(155deg, #FFFBF0, #FFF9E6);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 18px 40px -18px rgba(58, 46, 26, 0.25);
+    transition: transform 0.5s ease;
+  }
+  .envelope:hover, .envelope:focus-visible { transform: translateY(-4px); }
+  .flap {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    clip-path: polygon(0 0, 100% 0, 50% 58%);
+    background: linear-gradient(160deg, #FFF7B8, #FFE066);
+    transform-origin: top;
+    transition: transform 0.9s cubic-bezier(.6,.02,.35,1);
+    border-radius: 6px 6px 0 0; z-index: 3;
+  }
+  .envelope.open .flap { transform: rotateX(178deg); z-index: 1; }
+  .seal {
+    position: absolute; top: 46%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 58px; height: 58px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFD966, #D4A624);
+    color: var(--paper); display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+    box-shadow: 0 6px 14px -4px rgba(58, 46, 26, 0.35), inset 0 -3px 6px rgba(0,0,0,0.15);
+    z-index: 4; transition: transform 0.6s ease, opacity 0.5s ease;
+  }
+  .envelope.open .seal { transform: translate(-50%,-50%) scale(0.4) rotate(25deg); opacity: 0; }
+  .letter-peek {
+    position: absolute; bottom: 6%; left: 50%;
+    transform: translateX(-50%) translateY(0);
+    width: 84%; height: 62%; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 3px; z-index: 2;
+    transition: transform 0.9s cubic-bezier(.2,.7,.3,1) 0.15s;
+  }
+  .envelope.open .letter-peek { transform: translateX(-50%) translateY(-38%); }
+  .tap-hint {
+    font-family: 'Space Mono', monospace; font-size: 0.68rem;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--mauve); opacity: 0.85;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  .envelope.open ~ .tap-hint { opacity: 0; }
+  @keyframes pulse { 0%,100%{opacity:.5} 50%{opacity:1} }
+
+  /* ===== Love Letter ===== */
+  .letter-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: clamp(32px, 6vw, 60px);
+    box-shadow: 0 30px 60px -35px rgba(58,36,54,0.3);
+    scroll-margin-top: 60px;
+  }
+  .letter-card .eyebrow { margin-bottom: 14px; display: inline-block; }
+  .letter-card h2 {
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-style: italic; color: var(--ink);
+    margin-bottom: 26px; line-height: 1.15;
+  }
+  .letter-card p {
+    font-size: 1.1rem; line-height: 1.85; margin: 0 0 20px;
+  }
+  .signoff {
+    margin-top: 34px; font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 1.4rem; color: var(--ink);
+  }
+
+  /* Letter Chapters Navigation */
+  .chapter { display: none; animation: fadeIn 0.6s ease forwards; }
+  .chapter.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .letter-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line);
+  }
+  .nav-btn {
+    background: transparent; border: 1px solid var(--mauve);
+    color: var(--ink); width: 44px; height: 44px;
+    border-radius: 50%; cursor: pointer; font-family: 'Space Mono', monospace; 
+    font-size: 1rem; transition: all 0.3s ease;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--rose); border-color: var(--rose); color: var(--paper); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .chapter-indicator {
+    font-family: 'Space Mono', monospace; font-size: 0.75rem;
+    color: var(--mauve); letter-spacing: 0.2em; text-transform: uppercase;
+  }
+
+  /* ===== Countdown Ticket ===== */
+  .countdown-wrap { text-align: center; }
+  .countdown-wrap h3 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-style: italic; margin-bottom: 8px; }
+  .countdown-wrap .eyebrow { margin-bottom: 10px; display: block; }
+  .ticket {
+    margin-top: 32px; display: flex; justify-content: center; gap: clamp(10px, 3vw, 24px);
+    background: var(--paper); border: 1.5px dashed var(--mauve);
+    border-radius: 12px; padding: 26px 18px; position: relative;
+    box-shadow: 0 8px 24px rgba(58, 36, 54, 0.05);
+  }
+  .ticket::before, .ticket::after {
+    content: ""; position: absolute; top: 50%; width: 26px; height: 26px;
+    background: var(--bg); border-radius: 50%; transform: translateY(-50%);
+    border: 1.5px dashed var(--mauve);
+  }
+  .ticket::before { left: -14px; border-right-color: transparent; border-top-color: transparent; transform: translateY(-50%) rotate(45deg); }
+  .ticket::after { right: -14px; border-left-color: transparent; border-bottom-color: transparent; transform: translateY(-50%) rotate(45deg); }
+  .tunit { display: flex; flex-direction: column; align-items: center; min-width: 56px; }
+  .tunit .num {
+    font-family: 'Space Mono', monospace; font-weight: 700;
+    font-size: clamp(1.6rem, 6vw, 2.5rem); color: var(--rose);
+  }
+  .tunit .lbl {
+    font-family: 'Space Mono', monospace; font-size: 0.65rem;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--mauve); margin-top: 6px;
+  }
+  .milestone-note {
+    margin-top: 24px; font-size: 1.05rem; color: var(--ink); font-style: italic;
+  }
+
+  /* ===== Mental Polaroids ===== */
+  .gallery-wrap { padding: 40px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+  .polaroid {
+    background: var(--paper); padding: 12px 12px 40px 12px;
+    border-radius: 4px; box-shadow: 0 10px 20px rgba(58, 36, 54, 0.1);
+    width: 220px; border: 1px solid var(--line);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+    cursor: pointer; position: relative;
+  }
+  .polaroid::before {
+    content: ""; position: absolute; top: -8px; left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 60px; height: 18px; background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(0,0,0,0.05); backdrop-filter: blur(4px);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1); z-index: 2;
+  }
+  .polaroid:nth-child(1) { transform: rotate(-6deg) translateY(10px); }
+  .polaroid:nth-child(2) { transform: rotate(4deg) translateY(-5px); }
+  .polaroid:nth-child(3) { transform: rotate(-3deg) translateY(5px); }
+  .polaroid:nth-child(4) { transform: rotate(7deg) translateY(15px); }
+  .polaroid:hover, .polaroid:focus-visible {
+    transform: rotate(0deg) translateY(-10px) scale(1.05);
+    box-shadow: 0 15px 30px rgba(58, 36, 54, 0.15);
+    z-index: 10;
+  }
+  .photo-placeholder {
+    width: 100%; aspect-ratio: 1; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1px dashed var(--mauve); padding: 16px; text-align: center; gap: 12px;
+  }
+  .memory-text {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-style: italic;
+    color: var(--ink); line-height: 1.3; text-transform: none;
+  }
+  .polaroid-caption {
+    font-family: 'Space Mono', monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em;
+    text-align: center; margin-top: 15px; color: var(--mauve);
+  }
+
+  /* ===== Timeline ===== */
+  .timeline {
+    position: relative; max-width: 400px; margin: 40px auto;
+    padding-left: 24px; border-left: 1.5px solid var(--rose);
+  }
+  .tl-item { margin-bottom: 30px; position: relative; }
+  .tl-item:last-child { margin-bottom: 0; }
+  .tl-item::before {
+    content: ""; position: absolute; left: -31px; top: 4px;
+    width: 12px; height: 12px; background: var(--paper);
+    border: 1.5px solid var(--rose); border-radius: 50%;
+  }
+  .tl-date {
+    font-family: 'Space Mono', monospace; font-size: 0.7rem;
+    color: var(--rose); text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .tl-content {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.25rem;
+    margin-top: 4px; color: var(--ink); font-style: italic; line-height: 1.4;
+  }
+
+  /* ===== Flip Cards ===== */
+  .reasons-header { text-align: center; margin-bottom: 40px; }
+  .flip-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px;
+  }
+  .flip-card {
+    background: transparent; aspect-ratio: 1; perspective: 1000px; cursor: pointer;
+  }
+  .flip-card-inner {
+    position: relative; width: 100%; height: 100%;
+    text-align: center; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+  .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute; width: 100%; height: 100%;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    padding: 16px; border: 1px solid var(--line);
+  }
+  .flip-front {
+    background: var(--glass); backdrop-filter: blur(8px);
+    font-family: 'Space Mono', monospace; font-size: 0.75rem;
+    color: var(--mauve); text-transform: uppercase; letter-spacing: 0.08em;
+    line-height: 1.4;
+  }
+  .flip-back {
+    background: linear-gradient(135deg, var(--rose), #DE97A1);
+    color: var(--paper); transform: rotateY(180deg);
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 1.15rem; line-height: 1.3;
+  }
+
+  /* ===== Interests Grid ===== */
+  .interests-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; max-width: 700px; margin: 0 auto;
+    justify-items: center;
+  }
+  .interest-card {
+    background: var(--glass); backdrop-filter: blur(8px);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 28px 16px; text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .interest-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(58, 36, 54, 0.12);
+  }
+  .interest-emoji {
+    font-size: 2.4rem; margin-bottom: 12px; display: block;
+  }
+  .interest-name {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600;
+    color: var(--ink); margin-bottom: 8px;
+  }
+  .interest-desc {
+    font-family: 'EB Garamond', serif; font-size: 0.95rem;
+    color: var(--mauve); line-height: 1.5;
+  }
+
+  /* ===== Distance Motif ===== */
+  .distance { text-align: center; }
+  .distance .eyebrow { margin-bottom: 8px; display: block; }
+  .distance h3 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-style: italic; margin-bottom: 40px; }
+  .link-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .dot {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--rose); box-shadow: 0 0 0 6px rgba(201,123,132,0.15); flex-shrink: 0;
+  }
+  .dot.gold { background: var(--gold); box-shadow: 0 0 0 6px rgba(201,164,99,0.15); }
+  .dash-line {
+    flex: 1; max-width: 220px; height: 1px;
+    background-image: linear-gradient(to right, var(--mauve) 0 6px, transparent 6px 12px);
+    background-size: 12px 1px; background-repeat: repeat-x; position: relative;
+  }
+  .heart-pulse {
+    position: absolute; top: 50%; left: 0; transform: translate(-50%,-50%);
+    font-size: 0.85rem; animation: travel 3.6s linear infinite;
+  }
+  @keyframes travel {
+    0% { left: 0; opacity: 0; }
+    8% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+  .link-caption {
+    display: flex; justify-content: space-between;
+    max-width: 260px; margin: 14px auto 0; font-family: 'Space Mono', monospace;
+    font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mauve);
+  }
+  .distance p.note { margin-top: 36px; font-size: 1.15rem; font-style: italic; color: var(--ink); line-height: 1.6;}
+
+  /* ===== Notes To Self (breadcrumbs) ===== */
+  .note-wrap { display: flex; justify-content: center; padding: 20px 24px !important; }
+  .note-to-self {
+    max-width: 380px; padding: 18px 22px; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 3px;
+    box-shadow: 0 12px 26px -14px rgba(58,36,54,0.3);
+    transform: rotate(var(--tilt, -1.5deg));
+    position: relative;
+  }
+  .note-to-self::before {
+    content: ""; position: absolute; top: -9px; left: 50%; transform: translateX(-50%) rotate(-4deg);
+    width: 38px; height: 14px; background: rgba(201,164,99,0.35); border: 1px solid rgba(201,164,99,0.4);
+  }
+  .note-to-self .note-label {
+    font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--rose); display: block; margin-bottom: 6px;
+  }
+  .note-to-self p {
+    font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem;
+    color: var(--ink); margin: 0; line-height: 1.5;
+  }
+
+  /* ===== Music Player ===== */
+  .music-card {
+    padding: 32px 28px; display: flex; flex-direction: column; align-items: center;
+  }
+  .music-card h3 { font-size: 2.2rem; font-style: italic; margin: 0; margin-bottom: 24px; color: var(--ink); }
+  .song-excerpt {
+    text-align: left; max-width: 500px; margin-bottom: 30px; font-size: 1.1rem; line-height: 1.8; color: var(--ink);
+  }
+  .song-excerpt p { margin: 0 0 16px 0; }
+  .song-excerpt p:last-child { margin-bottom: 0; }
+  .spotify-card {
+    width: 100%; max-width: 500px; display: flex; align-items: center; gap: 16px;
+    padding: 16px 20px; border-radius: 14px; text-decoration: none; color: var(--ink);
+    background: linear-gradient(135deg, #1ED76022, #1ED76008);
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 24px rgba(58,36,54,0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .spotify-card:hover, .spotify-card:focus-visible {
+    transform: translateY(-2px); box-shadow: 0 14px 30px rgba(58,36,54,0.14);
+  }
+  .spotify-icon {
+    flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
+    background: #1ED760; color: #fff; display: flex; align-items: center; justify-content: center;
+  }
+  .spotify-text { flex: 1; text-align: left; display: flex; flex-direction: column; }
+  .spotify-title { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem; }
+  .spotify-sub { font-family: 'Space Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mauve); margin-top: 2px; }
+  .spotify-arrow { font-size: 1.1rem; color: var(--mauve); }
+
+  /* ===== Footer ===== */
+  footer {
+    text-align: center; padding: 60px 24px 100px;
+    font-family: 'Cormorant Garamond', serif; font-size: 1.4rem;
+    font-style: italic; color: var(--mauve);
+  }
+
+  /* ===== Ambient Effects ===== */
+  #cursor-trail { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; }
+  .cursor-heart {
+    position: absolute; color: var(--rose); font-size: 12px; pointer-events: none;
+    animation: floatUpHeart 1s ease-out forwards;
+  }
+  @keyframes floatUpHeart {
+    0% { transform: translateY(0) scale(1); opacity: 0.8; }
+    100% { transform: translateY(-30px) scale(1.5); opacity: 0; }
+  }
+
+  #petals { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1; overflow: hidden; }
+  .petal {
+    position: absolute; top: -10%; font-size: 14px;
+    animation: fallSway linear infinite; opacity: 0.6;
+  }
+  @keyframes fallSway {
+    0% { transform: translateY(-10vh) translateX(0) rotate(0deg); }
+    33% { transform: translateY(30vh) translateX(20px) rotate(120deg); }
+    66% { transform: translateY(70vh) translateX(-20px) rotate(240deg); }
+    100% { transform: translateY(110vh) translateX(0) rotate(360deg); }
+  }
+
+  #shooting-stars { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1; overflow: hidden; }
+  .shooting-star {
+    position: absolute; background: linear-gradient(90deg, transparent, #fff, transparent);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    animation: shootAcross linear forwards;
+  }
+  @keyframes shootAcross {
+    0% { transform: translateX(0) translateY(0); opacity: 1; }
+    100% { transform: translateX(300px) translateY(300px); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, .envelope *, .reveal, .petal, .cursor-heart, .heart-pulse { animation: none !important; transition: none !important; }
+    #petals, #cursor-trail { display: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Background Ambience -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div id="petals"></div>
+  <div id="shooting-stars"></div>
+  <div id="cursor-trail"></div>
+
+  <!-- Hero Section -->
+  <div class="hero" id="hero">
+    <div class="hero-label">for my mahal, Aziel</div>
+    <div class="envelope-wrap" tabindex="0" role="button" aria-label="Open envelope">
+      <div class="envelope" id="envelope">
+        <div class="letter-peek"></div>
+        <div class="flap"></div>
+        <div class="seal">S♥A</div>
+      </div>
+    </div>
+    <div class="tap-hint">tap the seal to open</div>
+  </div>
+
+  <!-- Letter Section -->
+  <section id="letter">
+    <div class="letter-card reveal" id="letterCard">
+      <span class="eyebrow">June 19 — August 19, 2026</span>
+      <h2>two months in, but I already feel like I've known you for two years.</h2>
+      
+      <div id="chapter-container">
+        <!-- Chapter 1 -->
+        <div class="chapter active">
+          <p>dear Aziel,</p>
+          <p>happy second month together!! :)) i remember writing to you at one week and thinking that already felt like so much. then somehow a month came, and now we're here at two. and this one feels different in a way i think i really love. summer is already over. the long days where it felt like we could spend so much time talking and just being in our own little world are slowly becoming memories, and now we're back to school, back to assignments and deadlines and busy days and everything else that comes with college. life is moving again, and we're having to find our place in each other's lives while everything else is asking for our attention too.</p>
+        </div>
+
+        <!-- Chapter 2 -->
+        <div class="chapter">
+          <p>and honestly, i think that's what makes these two months feel even more meaningful to me. :)) because now we're getting to experience the part of this where things aren't always exciting or convenient. there are days where we're both busy, days where we're too tired to talk for very long, days where school takes up most of our attention and we only get little pieces of each other. summer gave us so much time, but summer was never going to last forever. :> eventually we'd have to go back to our own routines and responsibilities, and i think a part of me was nervous about what that would mean for us, especially you.</p>
+          <p>but we're still here.</p>
+          <p>and i don't think you realize how much that means to me.</p>
+        </div>
+
+        <!-- Chapter 3 -->
+        <div class="chapter">
+          <p>i know i'm anxious. i know i can overthink things, miss you too much, want reassurance, or sometimes hold on a little tighter than i should. and i know you're avoidant in ways that are very different from me. when things get overwhelming, you need space. sometimes your instinct is to step back and have time for yourself, while my instinct is almost the complete opposite. i want to get closer. i want to talk it out immediately. i want to know that everything is okay. we're different like that, and i'm not going to pretend that it's always easy.</p>
+        </div>
+
+        <!-- Chapter 4 -->
+        <div class="chapter">
+          <p>but somehow, we're making it work.</p>
+          <p>i think that's one of the things i'm most proud of when i look at us now. we could have easily let those differences become something that pushed us apart. i could have let my anxiety convince me that every quiet moment meant something was wrong. you could have let your need for space make you completely withdraw whenever things felt difficult. but we haven't done that. we're learning each other. i'm learning that your need for space isn't the same thing as you leaving me, and you're learning that when i get anxious, it isn't because i don't trust you or because i want to control you. sometimes i just care so much that my mind gets scared. and i think, little by little, we're figuring out how to meet somewhere in the middle.</p>
+        </div>
+
+        <!-- Chapter 5 -->
+        <div class="chapter">
+          <p>i don't think either of us has to become a completely different person for this to work. :)) i don't need to stop being someone who feels things deeply, and you don't need to stop being someone who needs time and space for yourself. i think we just have to keep learning how to love each other in ways the other person can actually feel. i'm learning that loving you sometimes means giving you room instead of pulling you closer. and i hope you're learning that loving me sometimes means doing more, like giving me a little reassurance when i'm scared instead of leaving me alone with my thoughts. neither of us gets it right every time, but we're trying. and honestly, i think trying matters so much. :></p>
+        </div>
+
+        <!-- Chapter 6 -->
+        <div class="chapter">
+          <p>because this is what love looks like now. not just staying up late because we don't want to stop talking, not just having all day to give each other attention, not just the excitement of something new. it's going to school and being tired and having things to do and still thinking about each other somewhere in the middle of everything. it's having a normal day and still wanting to tell each other about it. it's saying "i'm busy right now" without it meaning anything is wrong. it's missing each other and learning how to sit with that feeling instead of letting it become something bigger than it needs to be.</p>
+        </div>
+
+        <!-- Chapter 7 -->
+        <div class="chapter">
+          <p>and i actually really love that we're reaching this part of us.</p>
+          <p>because i don't only want to love you in the exciting parts. i want to love you in the ordinary ones too. i want to know what your normal days look like. i want to hear about the little things that happened at school, even when nothing particularly interesting happened. i want the random messages in between classes, the sleepy conversations, the little updates, the moments where we barely have time to talk but still make a little room for each other. i don't need every day with you to feel special. i think being able to love you on an ordinary day is special enough.</p>
+        </div>
+
+        <!-- Chapter 8 -->
+        <div class="chapter">
+          <p>and i think that's what has changed since the beginning. you're slowly becoming part of my everyday life. you're not just someone i get excited to talk to anymore. you're someone i naturally think about. something happens and i want to tell you. i see something funny and i think you'd like it. something bothers me and part of me just wants to hear your voice. sometimes you're just there in the back of my mind while i'm doing something completely unrelated, and i think that's one of the sweetest parts about loving someone. you don't have to be talking all the time to still be present in someone's life.</p>
+        </div>
+
+        <!-- Chapter 9 -->
+        <div class="chapter">
+          <p>i also keep thinking about how different this feels from when i first wrote to you. back then, i was so focused on discovering you, on learning all the things that made you who you are. and i still want that. i still feel like there are so many things about you i haven't discovered yet. but now i'm also getting to know you in your normal life. i'm getting to see what you're like when you're busy, when you're tired, when you don't have the energy to give as much, when you need your own space. and somehow, none of that makes me love you less. it makes me feel like i'm getting to know the real shape of our relationship.</p>
+        </div>
+
+        <!-- Chapter 10 -->
+        <div class="chapter">
+          <p>and i think i'm starting to understand that a relationship doesn't become less meaningful just because it becomes quieter. sometimes it becomes more meaningful because it can survive without constantly needing to be loud. we don't have to prove what we have every single day. we don't have to spend every waking moment together to know that we're still choosing each other. we're both allowed to have our own lives, and somehow, we're still able to come back to each other at the end of them.</p>
+          <p>that's what i want for us. i want us to be two people who are growing into our own lives while still growing together. i want you to have your own goals, your own friends, your own time, your own moments where you don't have to think about me at all. and i want to be able to have those things too without either of us feeling like we're losing something. i want our relationship to be something that adds to our lives, not something that makes us feel like we have to choose between loving each other and living our lives.</p>
+        </div>
+
+        <!-- Chapter 11 -->
+        <div class="chapter">
+          <p>and maybe that's what this part of our relationship is teaching us. how to love each other while life keeps happening.</p>
+          <p>because life is going to keep happening. school isn't going to suddenly get easier. there will be stressful weeks and exhausting days and times where one of us won't have as much to give. there will probably be moments where my anxiety gets the better of me and moments where your instinct is to pull away. but i don't want those things to scare me away from what we have. i want them to teach me how to understand you better, and i want us to keep figuring each other out.</p>
+        </div>
+
+        <!-- Chapter 12 -->
+        <div class="chapter">
+          <p>i'm not expecting us to be perfect, Aziel. i don't think that's what makes a relationship strong anyway. i think what matters is that when things get hard, we don't immediately decide that the other person is the problem. we pause. we try to understand. we give each other a little grace. we come back. and we've already done that more than once.</p>
+          <p>that's why i'm not scared of us getting to the more ordinary parts. because even though summer is over, even though we're both busy again, even though we don't get to have the same amount of time we had before, we're still here. and i think that tells me more about us than having endless hours together ever could.</p>
+        </div>
+
+        <!-- Chapter 13 -->
+        <div class="chapter">
+          <p>i still think about the future all the time. i think about another month, six months, a year, and all the ordinary days in between. i think about how one day these busy college days will be something we look back on, and maybe we'll laugh about how hard it was to find time for each other sometimes. i think about the day when the distance isn't something we have to work around anymore, when i can actually sit beside you after a long day instead of hearing about it through a screen. i think about all of that, and i still get that same quiet excitement i had when i first started imagining a future with you.</p>
+        </div>
+
+        <!-- Chapter 14 -->
+        <div class="chapter">
+          <p>but i'm also learning not to rush toward that future so much that i forget to love what we have right now. because this is still our life. this is us right now. two people in college, trying to figure things out, trying to make time for each other, trying to balance our own lives while building something together. and i think there's something really beautiful about that.</p>
+          <p>here's to two months, my love. here's to summer ending and school beginning again. here's to the normal days, the busy days, the tired days, the days where i miss you more than usual, the days where you need more space, and all the little moments in between where we still choose each other.</p>
+        </div>
+
+        <!-- Chapter 15 -->
+        <div class="chapter">
+          <p>i don't know exactly what the next months will look like, and i don't think we need to know. i just know that i want to keep finding out with you. i want to keep learning you, keep understanding you, keep growing beside you. i want to keep becoming better at loving you in a way that feels good for both of us.</p>
+          <p>i love you so much my love, my baby, my mahal, my langga. and even when life gets busy, even when things get quiet, even when we're both caught up in our own worlds for a while, i hope you always know that somewhere in mine, you're still there. :))</p>
+          <p class="signoff">yours always,<br>Sean</p>
+        </div>
+      </div>
+
+      <!-- Navigation Arrows -->
+      <div class="letter-nav">
+        <button class="nav-btn" id="prevBtn" aria-label="Previous Page" disabled>←</button>
+        <span class="chapter-indicator" id="chapterIndicator">1 / 15</span>
+        <button class="nav-btn" id="nextBtn" aria-label="Next Page">→</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Countdown Section (Now Counting UP from June 19) -->
+  <section class="note-wrap reveal">
+    <div class="note-to-self" style="--tilt:-2deg;">
+      <span class="note-label">note to self</span>
+      <p>even though she's usually a serious and busy person, she always has space for me in her mind.</p>
+    </div>
+  </section>
+
+  <section id="countdown">
+    <div class="countdown-wrap reveal" id="countdownBlock">
+      <span class="eyebrow">the count</span>
+      <h3 id="countdownTitle">the days we've chosen each other</h3>
+      <div class="ticket" id="ticket">
+        <div class="tunit"><span class="num" id="cd-d">00</span><span class="lbl">days</span></div>
+        <div class="tunit"><span class="num" id="cd-h">00</span><span class="lbl">hrs</span></div>
+        <div class="tunit"><span class="num" id="cd-m">00</span><span class="lbl">min</span></div>
+        <div class="tunit"><span class="num" id="cd-s">00</span><span class="lbl">sec</span></div>
+      </div>
+      <div class="milestone-note" id="milestoneNote">two months of ordinary moments that mean everything.</div>
+    </div>
+  </section>
+
+  <!-- Mental Polaroids Section Removed -->
+
+  <!-- Timeline Section -->
+  <section class="note-wrap reveal">
+    <div class="note-to-self" style="--tilt:1.5deg;">
+      <span class="note-label">note to self</span>
+      <p>the way she loves people reveals something true about her character. kindness without keeping score.</p>
+    </div>
+  </section>
+
+  <section id="timeline-sec" class="reveal">
+    <div class="reasons-header">
+      <span class="eyebrow">the timeline</span>
+      <h3>the layers you let me into.</h3>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">June 19, 2026</div>
+        <div class="tl-content">the first day I got to call you mine.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">Week One</div>
+        <div class="tl-content">realizing how much I already cared.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">Late Nights</div>
+        <div class="tl-content">when you first trusted me with your worries.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">One Month</div>
+        <div class="tl-content">we made it through summer together.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">August</div>
+        <div class="tl-content">back to school, back to real life, still choosing us.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">Today</div>
+        <div class="tl-content">two months. and somehow it feels like longer.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Flip Cards -->
+  <section class="note-wrap reveal">
+    <div class="note-to-self" style="--tilt:-1deg;">
+      <span class="note-label">note to self</span>
+      <p>the details she remembers about me prove that I'm not just passing through her mind.</p>
+    </div>
+  </section>
+
+  <section id="reasons" class="reveal">
+    <div class="reasons-header">
+      <span class="eyebrow">quiet truths</span>
+      <h3>every version of you is worth staying for.</h3>
+    </div>
+    <div class="flip-grid">
+      <div class="flip-card" tabindex="0" aria-label="Reason 1">
+        <div class="flip-card-inner">
+          <div class="flip-front">you make time for me</div>
+          <div class="flip-back">even when life pulls you in a hundred directions.</div>
+        </div>
+      </div>
+      <div class="flip-card" tabindex="0" aria-label="Reason 2">
+        <div class="flip-card-inner">
+          <div class="flip-front">your contradictions</div>
+          <div class="flip-back">serious but silly. guarded but open. busy but always present.</div>
+        </div>
+      </div>
+      <div class="flip-card" tabindex="0" aria-label="Reason 3">
+        <div class="flip-card-inner">
+          <div class="flip-front">the ordinary moments</div>
+          <div class="flip-back">have become my favorite part of us.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Her Interests -->
+  <section class="note-wrap reveal">
+    <div class="note-to-self" style="--tilt:-1.5deg;">
+      <span class="note-label">note to self</span>
+      <p>the things she loves say everything about her taste, her joy, and what makes her smile.</p>
+    </div>
+  </section>
+
+  <section id="interests" class="reveal">
+    <div class="reasons-header">
+      <span class="eyebrow">the things she loves</span>
+      <h3>pieces of her that shine.</h3>
+    </div>
+    <div class="interests-grid">
+      <div class="interest-card">
+        <div class="interest-emoji">🦈</div>
+        <div class="interest-name">sharks</div>
+        <div class="interest-desc">fierce, misunderstood, and beautiful.</div>
+      </div>
+      <div class="interest-card">
+        <div class="interest-emoji">🌼</div>
+        <div class="interest-name">yellow</div>
+        <div class="interest-desc">warm like her presence, bright like her spirit.</div>
+      </div>
+      <div class="interest-card">
+        <div class="interest-emoji">🍦</div>
+        <div class="interest-name">cookies & cream</div>
+        <div class="interest-desc">the sweetest comfort, perfectly balanced.</div>
+      </div>
+      <div class="interest-card">
+        <div class="interest-emoji">🥤</div>
+        <div class="interest-name">coke</div>
+        <div class="interest-desc">cold, refreshing, always there for her.</div>
+      </div>
+      <div class="interest-card">
+        <div class="interest-emoji">🎵</div>
+        <div class="interest-name">kpop</div>
+        <div class="interest-desc">especially CORTIS, her favorite escape.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Distance Motif -->
+  <section class="note-wrap reveal">
+    <div class="note-to-self" style="--tilt:2deg;">
+      <span class="note-label">note to self</span>
+      <p>her peace is stronger than all the noise. maybe that's why I feel safe when she's near.</p>
+    </div>
+  </section>
+
+  <section id="distance">
+    <div class="distance reveal" id="distanceBlock">
+      <span class="eyebrow">closing the gap</span>
+      <h3>not a wall. just a distance.</h3>
+      <div class="link-row">
+        <div class="dot"></div>
+        <div class="dash-line"><span class="heart-pulse">♥</span></div>
+        <div class="dot gold"></div>
+      </div>
+      <div class="link-caption"><span>you</span><span>me</span></div>
+      <p class="note">we choose each other not just in the good, warm, exciting parts, but across the complicated miles too.</p>
+    </div>
+  </section>
+
+  <!-- Music Section -->
+  <section id="music" class="reveal">
+    <div class="glass-card music-card">
+      <span class="eyebrow">our song</span>
+      <h3>need your love.</h3>
+      
+      <div class="song-excerpt">
+        <p>this song is about that kind of love. the one that doesn't announce itself. the one that just... shows up. I need you—not in the way that makes me panic when you're busy, but in the way that makes everything feel right when you're there. and maybe needing someone just means knowing they belong in your life. knowing that with them, you're home.</p>
+      </div>
+
+      <a class="spotify-card" href="https://open.spotify.com/track/00KmaFVz4rUx5seLNsocsO?si=8d6043c3ae5e4547" target="_blank" rel="noopener">
+        <span class="spotify-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141 4.32-1.32 9.72-.66 13.439 1.621.361.181.54.78.301 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+        </span>
+        <span class="spotify-text">
+          <span class="spotify-title">need your love</span>
+          <span class="spotify-sub">play on Spotify</span>
+        </span>
+        <span class="spotify-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="reveal">
+    made with love, two months in — 08.19.2026<br>
+    <span style="font-size:1rem; margin-top:8px; display:inline-block;">Sean & Aziel</span>
+  </footer>
+
+<script>
+  /* ===== Interaction & Envelope Logic ===== */
+  const envelopeWrap = document.querySelector('.envelope-wrap');
+  const envelope = document.getElementById('envelope');
+  const letterCard = document.getElementById('letterCard');
+
+  function openEnvelope() {
+    if (envelope.classList.contains('open')) return;
+    envelope.classList.add('open');
+    setTimeout(() => {
+      letterCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 850);
+  }
+  
+  envelopeWrap.addEventListener('click', openEnvelope);
+  envelopeWrap.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); }
+  });
+
+  /* ===== Letter Chapters Logic ===== */
+  const chapters = document.querySelectorAll('.chapter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const indicator = document.getElementById('chapterIndicator');
+  let currentChapter = 0;
+
+  function updateChapters() {
+    chapters.forEach((chap, index) => {
+      if (index === currentChapter) {
+        chap.classList.add('active');
+      } else {
+        chap.classList.remove('active');
+      }
+    });
+    indicator.textContent = `${currentChapter + 1} / ${chapters.length}`;
+    prevBtn.disabled = currentChapter === 0;
+    nextBtn.disabled = currentChapter === chapters.length - 1;
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if (currentChapter > 0) {
+      currentChapter--;
+      updateChapters();
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (currentChapter < chapters.length - 1) {
+      currentChapter++;
+      updateChapters();
+    }
+  });
+
+  /* ===== Scroll Reveal ===== */
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+
+  /* ===== Count-UP Timer Logic ===== */
+  // Date you got together: June 19, 2026 at midnight.
+  const startDate = new Date('2026-06-19T00:00:00');
+  
+  function pad(n) { return String(n).padStart(2,'0'); }
+
+  function tick() {
+    const now = new Date();
+    
+    // Safety check just in case they open it before June 19, 2026 (prevent negative numbers)
+    if (now < startDate) return; 
+
+    const diff = now - startDate;
+    const d = Math.floor(diff / (1000*60*60*24));
+    const h = Math.floor((diff / (1000*60*60)) % 24);
+    const m = Math.floor((diff / (1000*60)) % 60);
+    const s = Math.floor((diff / 1000) % 60);
+
+    document.getElementById('cd-d').textContent = pad(d);
+    document.getElementById('cd-h').textContent = pad(h);
+    document.getElementById('cd-m').textContent = pad(m);
+    document.getElementById('cd-s').textContent = pad(s);
+  }
+
+  tick();
+  setInterval(tick, 1000);
+
+
+  /* ===== Flip Cards Logic ===== */
+  const flipCards = document.querySelectorAll('.flip-card');
+  flipCards.forEach(card => {
+    const toggleFlip = () => card.classList.toggle('flipped');
+    card.addEventListener('click', toggleFlip);
+    card.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFlip(); }
+    });
+  });
+
+  /* ===== Ambient Effects ===== */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const petalsContainer = document.getElementById('petals');
+    const emojis = ['🌸', '🤍', '✨', '🦈'];
+    for (let i = 0; i < 14; i++) {
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      petal.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      petal.style.left = Math.random() * 100 + 'vw';
+      petal.style.animationDuration = (Math.random() * 5 + 7) + 's'; 
+      petal.style.animationDelay = Math.random() * 5 + 's';
+      petal.style.fontSize = (Math.random() * 10 + 10) + 'px';
+      petalsContainer.appendChild(petal);
+    }
+
+    const starsContainer = document.getElementById('shooting-stars');
+    function createShootingStar() {
+      const star = document.createElement('div');
+      star.className = 'shooting-star';
+      const startX = Math.random() * 100;
+      const startY = Math.random() * 50;
+      star.style.left = startX + 'vw';
+      star.style.top = startY + 'vh';
+      star.style.width = (Math.random() * 60 + 40) + 'px';
+      star.style.height = '2px';
+      star.style.animationDuration = (Math.random() * 1.5 + 0.8) + 's';
+      starsContainer.appendChild(star);
+      setTimeout(() => star.remove(), 2500);
+    }
+    setInterval(createShootingStar, 3000);
+
+    const cursorTrail = document.getElementById('cursor-trail');
+    let lastTime = 0;
+    document.addEventListener('mousemove', (e) => {
+      const now = Date.now();
+      if (now - lastTime < 90) return;
+      lastTime = now;
+
+      const heart = document.createElement('span');
+      heart.className = 'cursor-heart';
+      heart.textContent = '♥';
+      heart.style.left = (e.clientX - 6) + 'px';
+      heart.style.top = (e.clientY - 6) + 'px';
+      cursorTrail.appendChild(heart);
+
+      setTimeout(() => {
+        if(heart.parentNode) heart.parentNode.removeChild(heart);
+      }, 1000);
+    });
+  }
+</script>
+</body>
+</html>
